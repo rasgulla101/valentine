@@ -3,9 +3,332 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>For Chintukle 🐥</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --chick-dark: #cc8e00; 
+            --chick-yellow: #ffd60a;
+            --glass: rgba(255, 255, 255, 0.25);
+            --glass-heavy: rgba(255, 255, 255, 0.45);
+            --border: rgba(255, 255, 255, 0.5);
+            --text: #590d22;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Blobs */
+        .blob {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            filter: blur(80px);
+            border-radius: 50%;
+            z-index: -1;
+            opacity: 0.3;
+            animation: move 20s infinite alternate;
+        }
+        .blob-yellow {
+            background: var(--chick-yellow);
+            right: -50px;
+            top: 10%;
+            animation-delay: -5s;
+        }
+
+        @keyframes move {
+            from { transform: translate(-10%, -10%); }
+            to { transform: translate(100%, 80%); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 5px;
+            color: #d62828;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Nickname Container with Custom Image */
+        .nickname-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .nickname {
+            color: var(--chick-dark);
+            font-size: 2.8rem;
+            font-weight: 700;
+            text-shadow: 1px 1px 0px #fff, 2px 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .chick-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            color: #800f2f;
+            font-weight: 500;
+        }
+
+        /* Timeline Grid */
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+
+        .day-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 25px 15px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            box-shadow: 0 8px 32px 0 rgba(255, 77, 109, 0.1);
+        }
+
+        .day-card:not(.locked):hover {
+            transform: translateY(-8px);
+            background: var(--glass-heavy);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .day-card.active {
+            background: rgba(255, 255, 255, 0.6);
+            border: 2px solid var(--chick-yellow);
+            box-shadow: 0 0 20px rgba(255, 214, 10, 0.4);
+            transform: scale(1.05);
+        }
+
+        .day-card.locked {
+            filter: grayscale(1) opacity(0.7);
+            cursor: not-allowed;
+        }
+
+        .day-icon { font-size: 2.8rem; margin-bottom: 12px; display: block; }
+        .day-date { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #a4133c; }
+        .day-title { font-weight: 600; font-size: 1.1rem; margin-top: 8px; }
+
+        /* Modal Styles */
+        .message-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(89, 13, 34, 0.25);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s;
+        }
+        .message-modal.show { opacity: 1; pointer-events: all; }
+        
+        .modal-content {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(25px);
+            padding: 40px;
+            border-radius: 30px;
+            max-width: 90%;
+            width: 450px;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid white;
+        }
+        .message-modal.show .modal-content { transform: scale(1); }
+
+        .wedding-countdown {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 40px;
+            margin-top: 60px;
+            border: 1px solid var(--border);
+        }
+
+        .timer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #800f2f;
+        }
+        .timer div { display: flex; flex-direction: column; width: 80px; }
+        .timer span { font-size: 0.8rem; font-weight: 400; text-transform: uppercase; opacity: 0.7; }
+
+        .close-btn {
+            margin-top: 25px;
+            padding: 12px 35px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .timeline { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+            h1 { font-size: 2.6rem; }
+            .nickname { font-size: 2rem; }
+            .chick-img { width: 45px; height: 45px; }
+        }
+    </style>
 </head>
 <body>
 
+    <div class="blob"></div>
+    <div class="blob blob-yellow"></div>
+
+    <div class="container">
+        <h1>Happy Valentine's Week</h1>
+        <div class="nickname-wrapper">
+            <span class="nickname">Chintukle</span>
+            <img src="https://img.freepik.com/premium-vector/farm-animal-chicken-cartoon-style-black-eyes-thick_300636-2680.jpg?w=1480" class="chick-img" alt="chick">
+        </div>
+        <p class="subtitle">Wait for the right day to unlock your surprises! ❤️</p>
+
+        <div class="timeline" id="timeline"></div>
+
+        <div class="wedding-countdown">
+            <h2>Counting down to Forever 💍</h2>
+            <p>November 25, 2026</p>
+            <div class="timer" id="timer">
+                <div><div id="d">0</div><span>Days</span></div>
+                <div><div id="h">0</div><span>Hrs</span></div>
+                <div><div id="m">0</div><span>Mins</span></div>
+                <div><div id="s">0</div><span>Secs</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="message-modal" id="modal" onclick="closeModal(event)">
+        <div class="modal-content">
+            <div id="m-icon-area">
+                <span id="m-emoji" style="font-size: 4.5rem; display: block; margin-bottom: 15px;">❤️</span>
+            </div>
+            <h2 id="m-title">Title</h2>
+            <p id="m-text" style="margin: 20px 0; line-height: 1.6; color: #333; font-size: 1.1rem;">Message</p>
+            <button class="close-btn" onclick="closeModal(null)">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const chickImgUrl = "https://img.freepik.com/premium-vector/farm-animal-chicken-cartoon-style-black-eyes-thick_300636-2680.jpg?w=1480";
+        
+        const config = {
+            weddingDate: "2026-11-25T00:00:00",
+            messages: [
+                { d: 7, label: "Feb 7", title: "Rose Day", icon: "🌹", msg: "Like a rose, you bring color and fragrance to my life, Chintukle!" },
+                { d: 8, label: "Feb 8", title: "Propose Day", icon: "💍", msg: "I already proposed, and you said yes! I can't wait to make it official." },
+                { d: 9, label: "Feb 9", title: "Chocolate Day", icon: "🍫", msg: "You are sweeter than any chocolate in the world. (And I promise to share mine with you... sometimes!)" },
+                { d: 10, label: "Feb 10", title: "Teddy Day", icon: "🧸", msg: "Sending you a virtual bear hug. You are my comfort and my safe space." },
+                { d: 11, label: "Feb 11", title: "Promise Day", icon: "🤝", msg: "I promise to debug our problems and commit to our happiness forever." },
+                { d: 12, label: "Feb 12", title: "Hug Day", icon: "🤗", msg: "I wish I could hold you right now. Consider this a long-distance hug until I see you." },
+                { d: 13, label: "Feb 13", title: "Kiss Day", icon: "💋", msg: "A kiss on the forehead to remind you how much I respect and adore you." },
+                { d: 14, label: "Feb 14", title: "Valentine's Day", icon: "❤️", msg: "Happy Valentine's Day, my wifey-to-be! 2026 is our year. I love you endlessly." }
+            ]
+        };
+
+        const today = new Date();
+        const currentMonth = today.getMonth(); 
+        const currentDate = today.getDate();
+        const timeline = document.getElementById('timeline');
+
+        config.messages.forEach((item) => {
+            const isLocked = (currentMonth < 1) || (currentMonth === 1 && currentDate < item.d);
+            const isActive = (currentMonth === 1 && currentDate === item.d);
+
+            const card = document.createElement('div');
+            card.className = `day-card ${isLocked ? 'locked' : ''} ${isActive ? 'active' : ''}`;
+            
+            card.innerHTML = `
+                <span class="day-icon">${isLocked ? '🔒' : item.icon}</span>
+                <span class="day-date">${item.label}</span>
+                <div class="day-title">${isLocked ? 'Locked' : item.title}</div>
+            `;
+
+            card.onclick = () => {
+                if (isLocked) {
+                    openModal({ 
+                        isLocked: true,
+                        title: "Not Yet!", 
+                        msg: "Patience, Chintukle! This surprise will unlock on " + item.label + "." 
+                    });
+                } else {
+                    openModal(item);
+                }
+            };
+            timeline.appendChild(card);
+        });
+
+        function openModal(item) {
+            const iconArea = document.getElementById('m-icon-area');
+            if (item.isLocked) {
+                iconArea.innerHTML = `<img src="${chickImgUrl}" class="chick-img" style="width:100px; height:100px; margin-bottom:15px;">`;
+            } else {
+                iconArea.innerHTML = `<span id="m-emoji" style="font-size: 4.5rem; display: block; margin-bottom: 15px;">${item.icon}</span>`;
+            }
+            document.getElementById('m-title').innerText = item.title;
+            document.getElementById('m-text').innerText = item.msg;
+            document.getElementById('modal').classList.add('show');
+        }
+
+        function closeModal(e) {
+            if (!e || e.target.id === 'modal' || e.target.classList.contains('close-btn')) {
+                document.getElementById('modal').classList.remove('show');
+            }
+        }
+
+        function updateTimer() {
+            const wedding = new Date(config.weddingDate).getTime();
+            const now = new Date().getTime();
+            const diff = wedding - now;
+            if (diff > 0) {
+                document.getElementById('d').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById('h').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById('m').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById('s').innerText = Math.floor((diff % (1000 * 60)) / 1000);
+            }
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+    </script>
 </body>
 </html>
