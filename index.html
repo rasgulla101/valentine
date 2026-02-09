@@ -52,7 +52,7 @@
             to { transform: translate(100%, 80%); }
         }
 
-        /* Floating Background Hearts */
+        /* Standard Background Hearts */
         .floating-heart {
             position: fixed;
             bottom: -10vh;
@@ -63,36 +63,29 @@
             font-family: "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
         }
 
+        /* --- NEW: Specific Day Celebration Emojis --- */
+        .celebration-emoji {
+            position: fixed;
+            bottom: -10vh;
+            z-index: 200; /* Above everything */
+            pointer-events: none;
+            animation: floatUpCelebration linear forwards;
+            font-family: "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
         @keyframes floatUp {
             0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0; }
             10% { opacity: 0.8; }
             100% { transform: translateY(-120vh) rotate(20deg) scale(1.2); opacity: 0; }
         }
 
-        /* --- NEW: Click Burst Animation --- */
-        .burst-particle {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%); /* Start at center */
-            font-size: 2rem;
-            z-index: 200; /* Above modal */
-            pointer-events: none;
-            animation: burst 1.2s forwards ease-out;
+        @keyframes floatUpCelebration {
+            0% { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(-120vh) rotate(var(--rot)) scale(1.5); opacity: 0; }
         }
-
-        @keyframes burst {
-            0% {
-                transform: translate(-50%, -50%) scale(0.5);
-                opacity: 1;
-            }
-            100% {
-                /* Move to random destination set by JS variables */
-                transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--rot));
-                opacity: 0;
-            }
-        }
-        /* ---------------------------------- */
+        /* ------------------------------------------- */
 
         .container {
             position: relative;
@@ -351,14 +344,14 @@
 
             card.onclick = () => {
                 if (isLocked) {
-                    triggerBurst('🔒'); // Burst locks if locked
+                    triggerCelebration('🔒'); 
                     openModal({ 
                         isLocked: true,
                         title: "Not Yet!", 
                         msg: "Patience, Chintukle! This surprise will unlock on " + item.label + ". 🐥" 
                     });
                 } else {
-                    triggerBurst(item.icon); // Burst the specific emoji
+                    triggerCelebration(item.icon); 
                     openModal(item);
                 }
             };
@@ -383,35 +376,35 @@
             }
         }
 
-        // --- NEW: Trigger Burst Function ---
-        function triggerBurst(emoji) {
-            const burstCount = 30; // How many emojis to explode
-            for (let i = 0; i < burstCount; i++) {
+        // --- NEW: Gentle Floating Celebration Logic ---
+        function triggerCelebration(emoji) {
+            const amount = 20; // Number of emojis to float up
+            for (let i = 0; i < amount; i++) {
                 const particle = document.createElement('div');
-                particle.classList.add('burst-particle');
+                particle.classList.add('celebration-emoji');
                 particle.innerText = emoji;
                 
-                // Calculate random destination (spread)
-                // Spread x: -200px to +200px
-                const tx = (Math.random() - 0.5) * 400 + 'px';
-                // Spread y: -200px to +200px
-                const ty = (Math.random() - 0.5) * 400 + 'px';
-                // Random rotation
-                const rot = (Math.random() - 0.5) * 360 + 'deg';
+                // Randomize starting X position (0 to 100vw)
+                particle.style.left = Math.random() * 100 + 'vw';
                 
-                particle.style.setProperty('--tx', tx);
-                particle.style.setProperty('--ty', ty);
-                particle.style.setProperty('--rot', rot);
+                // Randomize speed (3s to 6s)
+                particle.style.animationDuration = Math.random() * 3 + 3 + 's';
+                
+                // Randomize size
+                particle.style.fontSize = Math.random() * 20 + 20 + 'px';
+
+                // Random rotation for the drift
+                particle.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
                 
                 document.body.appendChild(particle);
 
-                // Cleanup after animation
+                // Cleanup
                 setTimeout(() => {
                     particle.remove();
-                }, 1200);
+                }, 6000);
             }
         }
-        // -----------------------------------
+        // ----------------------------------------------
 
         function updateTimer() {
             const wedding = new Date(config.weddingDate).getTime();
