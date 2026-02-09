@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>For Chintukle 🐥</title>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
@@ -25,6 +25,7 @@
             min-height: 100vh;
             overflow-x: hidden;
             position: relative;
+            -webkit-tap-highlight-color: transparent;
         }
 
         /* Ambient Blobs */
@@ -51,6 +52,48 @@
             to { transform: translate(100%, 80%); }
         }
 
+        /* Floating Background Hearts */
+        .floating-heart {
+            position: fixed;
+            bottom: -10vh;
+            z-index: 1; 
+            pointer-events: none;
+            animation: floatUp linear forwards;
+            opacity: 0.7;
+            font-family: "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(-120vh) rotate(20deg) scale(1.2); opacity: 0; }
+        }
+
+        /* --- NEW: Click Burst Animation --- */
+        .burst-particle {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Start at center */
+            font-size: 2rem;
+            z-index: 200; /* Above modal */
+            pointer-events: none;
+            animation: burst 1.2s forwards ease-out;
+        }
+
+        @keyframes burst {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                /* Move to random destination set by JS variables */
+                transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+        /* ---------------------------------- */
+
         .container {
             position: relative;
             z-index: 10;
@@ -66,9 +109,9 @@
             margin-bottom: 5px;
             color: #d62828;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            line-height: 1.2;
         }
 
-        /* Nickname Container with Custom Image */
         .nickname-wrapper {
             display: flex;
             align-items: center;
@@ -85,12 +128,13 @@
         }
 
         .chick-img {
-            width: 60px;
-            height: 60px;
+            width: 65px;
+            height: 65px;
             border-radius: 50%;
             object-fit: cover;
             border: 2px solid white;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            background: white;
         }
 
         .subtitle {
@@ -100,7 +144,6 @@
             font-weight: 500;
         }
 
-        /* Timeline Grid */
         .timeline {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -116,59 +159,58 @@
             border-radius: 24px;
             padding: 25px 15px;
             cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            transition: all 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
             box-shadow: 0 8px 32px 0 rgba(255, 77, 109, 0.1);
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .day-card:not(.locked):hover {
-            transform: translateY(-8px);
-            background: var(--glass-heavy);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-        }
+        .day-card:active { transform: scale(0.95); }
+        .day-card:not(.locked):hover { transform: translateY(-5px); background: var(--glass-heavy); }
 
         .day-card.active {
             background: rgba(255, 255, 255, 0.6);
             border: 2px solid var(--chick-yellow);
             box-shadow: 0 0 20px rgba(255, 214, 10, 0.4);
-            transform: scale(1.05);
         }
 
         .day-card.locked {
             filter: grayscale(1) opacity(0.7);
-            cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.1);
         }
 
         .day-icon { font-size: 2.8rem; margin-bottom: 12px; display: block; }
         .day-date { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #a4133c; }
         .day-title { font-weight: 600; font-size: 1.1rem; margin-top: 8px; }
 
-        /* Modal Styles */
         .message-modal {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(89, 13, 34, 0.25);
-            backdrop-filter: blur(10px);
+            background: rgba(89, 13, 34, 0.4);
+            backdrop-filter: blur(8px);
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 100;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.4s;
+            transition: opacity 0.3s;
+            padding: 20px;
         }
         .message-modal.show { opacity: 1; pointer-events: all; }
         
         .modal-content {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(25px);
-            padding: 40px;
-            border-radius: 30px;
-            max-width: 90%;
-            width: 450px;
+            padding: 30px;
+            border-radius: 25px;
+            width: 100%;
+            max-width: 450px;
             text-align: center;
-            transform: scale(0.8);
-            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             border: 1px solid white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
         }
         .message-modal.show .modal-content { transform: scale(1); }
 
@@ -176,7 +218,7 @@
             background: var(--glass);
             backdrop-filter: blur(10px);
             border-radius: 30px;
-            padding: 40px;
+            padding: 30px;
             margin-top: 60px;
             border: 1px solid var(--border);
         }
@@ -188,12 +230,13 @@
             font-size: 2.2rem;
             font-weight: 700;
             color: #800f2f;
+            flex-wrap: wrap;
         }
-        .timer div { display: flex; flex-direction: column; width: 80px; }
+        .timer div { display: flex; flex-direction: column; width: 70px; }
         .timer span { font-size: 0.8rem; font-weight: 400; text-transform: uppercase; opacity: 0.7; }
 
         .close-btn {
-            margin-top: 25px;
+            margin-top: 20px;
             padding: 12px 35px;
             background: var(--primary);
             color: white;
@@ -201,13 +244,35 @@
             border-radius: 50px;
             font-weight: 600;
             cursor: pointer;
+            font-size: 1rem;
         }
 
         @media (max-width: 600px) {
-            .timeline { grid-template-columns: repeat(2, 1fr); gap: 15px; }
-            h1 { font-size: 2.6rem; }
+            .container { padding: 20px 15px; }
+            h1 { font-size: 2.2rem; }
             .nickname { font-size: 2rem; }
-            .chick-img { width: 45px; height: 45px; }
+            .subtitle { font-size: 0.95rem; margin-bottom: 25px; }
+            .nickname-wrapper { gap: 10px; }
+            .chick-img { width: 50px; height: 50px; }
+            .timeline { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .day-card { padding: 15px 10px; }
+            .day-icon { font-size: 2.2rem; margin-bottom: 8px; }
+            .day-title { font-size: 0.95rem; }
+            .wedding-countdown { padding: 20px 10px; margin-top: 40px; }
+            .wedding-countdown h2 { font-size: 1.3rem; margin-bottom: 5px; }
+            .timer { gap: 5px; font-size: 1.5rem; margin-top: 15px; }
+            .timer div { width: 60px; }
+            .timer span { font-size: 0.65rem; }
+            .modal-content { padding: 25px 20px; }
+            #m-emoji { font-size: 3.5rem !important; }
+            #m-title { font-size: 1.5rem; }
+            #m-text { font-size: 1rem; }
+        }
+        @media (max-width: 360px) {
+            .timer { gap: 2px; }
+            .timer div { width: 50px; }
+            .timer span { font-size: 0.6rem; }
+            .nickname { font-size: 1.7rem; }
         }
     </style>
 </head>
@@ -222,7 +287,7 @@
             <span class="nickname">Chintukle</span>
             <img src="https://img.freepik.com/premium-vector/farm-animal-chicken-cartoon-style-black-eyes-thick_300636-2680.jpg?w=1480" class="chick-img" alt="chick">
         </div>
-        <p class="subtitle">Wait for the right day to unlock your surprises! ❤️</p>
+        <p class="subtitle">A special surprise unlocks every day! ❤️</p>
 
         <div class="timeline" id="timeline"></div>
 
@@ -286,12 +351,14 @@
 
             card.onclick = () => {
                 if (isLocked) {
+                    triggerBurst('🔒'); // Burst locks if locked
                     openModal({ 
                         isLocked: true,
                         title: "Not Yet!", 
-                        msg: "Patience, Chintukle! This surprise will unlock on " + item.label + "." 
+                        msg: "Patience, Chintukle! This surprise will unlock on " + item.label + ". 🐥" 
                     });
                 } else {
+                    triggerBurst(item.icon); // Burst the specific emoji
                     openModal(item);
                 }
             };
@@ -301,7 +368,7 @@
         function openModal(item) {
             const iconArea = document.getElementById('m-icon-area');
             if (item.isLocked) {
-                iconArea.innerHTML = `<img src="${chickImgUrl}" class="chick-img" style="width:100px; height:100px; margin-bottom:15px;">`;
+                iconArea.innerHTML = `<img src="${chickImgUrl}" class="chick-img" style="width:100px; height:100px; margin-bottom:15px; border-radius: 20px;">`;
             } else {
                 iconArea.innerHTML = `<span id="m-emoji" style="font-size: 4.5rem; display: block; margin-bottom: 15px;">${item.icon}</span>`;
             }
@@ -316,6 +383,36 @@
             }
         }
 
+        // --- NEW: Trigger Burst Function ---
+        function triggerBurst(emoji) {
+            const burstCount = 30; // How many emojis to explode
+            for (let i = 0; i < burstCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('burst-particle');
+                particle.innerText = emoji;
+                
+                // Calculate random destination (spread)
+                // Spread x: -200px to +200px
+                const tx = (Math.random() - 0.5) * 400 + 'px';
+                // Spread y: -200px to +200px
+                const ty = (Math.random() - 0.5) * 400 + 'px';
+                // Random rotation
+                const rot = (Math.random() - 0.5) * 360 + 'deg';
+                
+                particle.style.setProperty('--tx', tx);
+                particle.style.setProperty('--ty', ty);
+                particle.style.setProperty('--rot', rot);
+                
+                document.body.appendChild(particle);
+
+                // Cleanup after animation
+                setTimeout(() => {
+                    particle.remove();
+                }, 1200);
+            }
+        }
+        // -----------------------------------
+
         function updateTimer() {
             const wedding = new Date(config.weddingDate).getTime();
             const now = new Date().getTime();
@@ -329,6 +426,19 @@
         }
         setInterval(updateTimer, 1000);
         updateTimer();
+
+        // Background Hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 5 + 3 + 's'; 
+            heart.style.fontSize = Math.random() * 25 + 10 + 'px'; 
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 8000);
+        }
+        setInterval(createHeart, 400);
     </script>
 </body>
 </html>
